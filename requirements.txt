@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+twilio
+SQLAlchemy
+psycopg2-binary
+google-generativeai
+python-multipart
+Jinja2
