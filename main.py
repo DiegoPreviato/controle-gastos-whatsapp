@@ -6,10 +6,14 @@ from sqlalchemy.orm import Session
 from sqlalchemy import desc, func, extract
 import os
 import datetime
+import logging
 
 # Importações dos nossos módulos
 from database import SessionLocal, Gasto
 from gemini_processor import extrair_dados_gasto
+
+# Configuração do logging
+logging.basicConfig(level=logging.INFO)
 
 app = FastAPI()
 
@@ -71,6 +75,12 @@ async def listar_gastos(request: Request, db: Session = Depends(get_db), mes: st
         "mes_selecionado": mes
     })
 
+@app.get("/test")
+async def test_endpoint():
+    logging.info("Teste recebido no endpoint /test!")
+    return "OK"
+
+
 @app.post("/webhook/whatsapp")
 async def webhook_whatsapp(
     From: str = Form(...), # Número do usuário. Ex: "whatsapp:+5511999998888"
@@ -80,7 +90,7 @@ async def webhook_whatsapp(
     """
     Endpoint que recebe as mensagens do WhatsApp via Twilio.
     """
-    print(f"Mensagem recebida de {From}: {Body}")
+    logging.info(f"Mensagem recebida de {From}: {Body}")
     
     # 1. Processar a mensagem com Gemini
     dados_gasto = extrair_dados_gasto(Body)
@@ -110,7 +120,7 @@ async def webhook_whatsapp(
 
         except Exception as e:
             db.rollback()
-            print(f"Erro ao salvar no banco de dados: {e}")
+            logging.error(f"Erro ao salvar no banco de dados: {e}")
             resposta_usuario.message("😕 Ocorreu um erro ao tentar salvar seu gasto. Tente novamente.")
             
     else:
